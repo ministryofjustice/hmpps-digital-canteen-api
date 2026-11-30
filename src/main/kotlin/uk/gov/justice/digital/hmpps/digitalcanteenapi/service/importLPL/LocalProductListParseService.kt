@@ -40,6 +40,7 @@ class LocalProductListParseService : ProductListParser<LplProductDetails> {
       validateHeaders(headerMap)
 
       val lplProductList = mutableListOf<LplProductDetails>()
+      val seenProductCodes = hashSetOf<String>()
 
       for (rowIndex in 1..sheet.lastRowNum) {
         val row = sheet.getRow(rowIndex) ?: continue
@@ -64,16 +65,20 @@ class LocalProductListParseService : ProductListParser<LplProductDetails> {
           "Cost is missing for product '$productCode'"
         }
 
-        lplProductList.add(
-          LplProductDetails(
-            productCode = productCode,
-            title = row.value(headerMap, Headers.TITLE, formatter).ifBlank { null },
-            price = priceText.toBigDecimalOrNull()
-              ?: throw UpstreamException(
-                "Invalid or missing price '$priceText' for product '$productCode'",
-              ),
-          ),
-        )
+        val price = priceText.toBigDecimalOrNull()
+          ?: throw UpstreamException(
+            "Invalid or missing price '$priceText' for product '$productCode'",
+          )
+
+        if (seenProductCodes.add(productCode)) {
+          lplProductList.add(
+            LplProductDetails(
+              productCode = productCode,
+              title = row.value(headerMap, Headers.TITLE, formatter).ifBlank { null },
+              price = price,
+            ),
+          )
+        }
       }
       lplProductList
     }
