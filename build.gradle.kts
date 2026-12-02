@@ -5,25 +5,25 @@ import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 plugins {
   id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.2"
   id("org.openapi.generator") version "7.28.0"
-  kotlin("plugin.spring") version "2.4.21"
+  kotlin("plugin.spring") version "2.5.0"
 }
 
 dependencies {
   implementation("uk.gov.justice.service.hmpps:hmpps-kotlin-spring-boot-starter:3.1.0")
   implementation("org.springframework.boot:spring-boot-starter-webflux")
   implementation("org.springframework.boot:spring-boot-starter-webclient")
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
   implementation("org.apache.poi:poi:6.0.0")
   implementation("org.apache.poi:poi-ooxml:6.0.0")
   implementation("org.springframework.boot:spring-boot-starter-web")
 
   // OpenAPI dependencies
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.0")
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.1")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
   constraints {
     implementation("org.webjars:swagger-ui:5.36.0")
   }
-  implementation("org.springdoc:springdoc-openapi-starter-common:3.2.0")
+  implementation("org.springdoc:springdoc-openapi-starter-common:3.2.1")
   constraints {
     implementation("org.webjars:swagger-ui:5.36.0")
   }
