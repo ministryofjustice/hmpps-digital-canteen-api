@@ -1,4 +1,4 @@
-package uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerenrichment
+package uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerbalances
 
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.generated.Account
 import java.math.BigDecimal

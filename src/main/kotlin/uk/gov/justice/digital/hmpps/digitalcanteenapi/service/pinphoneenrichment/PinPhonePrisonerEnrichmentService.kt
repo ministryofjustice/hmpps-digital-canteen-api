@@ -4,11 +4,10 @@ import org.springframework.stereotype.Service
 import reactor.core.publisher.Mono
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonersearchclient.PrisonerSearchClient
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.PrisonFinanceClient
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerenrichment.BalanceResponseDto
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerenrichment.PrisonerSearchResponseDto
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerenrichment.toBalanceResponseDto
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerenrichment.toPrisonerSearchResponseDto
-import java.util.*
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerbalances.BalanceResponseDto
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerbalances.PrisonerSearchResponseDto
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerbalances.toBalanceResponseDto
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerbalances.toPrisonerSearchResponseDto
 
 /**
  * Service responsible for enriching prisoner data with additional information from multiple sources.
