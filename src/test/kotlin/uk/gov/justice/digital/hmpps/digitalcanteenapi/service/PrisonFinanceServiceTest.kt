@@ -1,6 +1,7 @@
 package uk.gov.justice.digital.hmpps.digitalcanteenapi.service
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
@@ -10,20 +11,59 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.http.ResponseEntity
+import reactor.core.publisher.Mono
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonersearchclient.PrisonerSearchClient
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.PrisonFinanceClient
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.generated.Account
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.generated.AddHoldTransaction
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.generated.HoldDetails
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.generated.ReleaseHoldAndCreateTransaction
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.generated.ReleaseHoldTransaction
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.generated.Transaction
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.HOLD_NUMBER
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.OFFENDER_BOOKING_ID
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.PRISONER_NUMBER
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.PRISON_ID
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.TestFixture
+import java.math.BigDecimal
 
 class PrisonFinanceServiceTest {
 
   private val prisonFinanceClient: PrisonFinanceClient = mock()
-  private val service = PrisonFinanceService(prisonFinanceClient)
+  private val prisonerSearchClient: PrisonerSearchClient = mock()
+  private val service = PrisonFinanceService(prisonerSearchClient, prisonFinanceClient)
+
+  @Test
+  fun `getPrisonerBalance builds request correctly and calls client`() {
+    // Given
+    val prisoner = TestFixture.Prisoner()
+    val account = Account(
+      spends = BigDecimal.valueOf(1000),
+      cash = BigDecimal.valueOf(0),
+      savings = BigDecimal.valueOf(0),
+      damageObligations = BigDecimal.valueOf(0),
+      currency = "GBP",
+    )
+
+    whenever(prisonerSearchClient.getPrisoner(PRISONER_NUMBER))
+      .thenReturn(Mono.just(prisoner))
+    whenever(prisonFinanceClient.getPrisonerBalance(OFFENDER_BOOKING_ID))
+      .thenReturn(Mono.just(account))
+
+    // When
+    val result = service.getPrisonerBalance(PRISONER_NUMBER).block()!!
+
+    // Then
+    verify(prisonerSearchClient).getPrisoner(PRISONER_NUMBER)
+    verify(prisonFinanceClient).getPrisonerBalance(OFFENDER_BOOKING_ID)
+
+    assertNotNull(result)
+    assertEquals(100000, result.spendsPence)
+    assertEquals(0, result.cashPence)
+    assertEquals(0, result.savingsPence)
+    assertEquals(0, result.damageObligationsPence)
+    assertEquals("GBP", result.currency)
+  }
 
   @Test
   fun `addHold builds request correctly and calls client`() {

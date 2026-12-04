@@ -13,17 +13,13 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.gen
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.CreateDraftOrderResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.GetDraftOrderResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaOrderClient
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonersearchclient.PrisonerSearchClient
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.PrisonFinanceClient
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.CART_ID
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.DRAFT_ORDER_ID
 
 class MedusaOrderServiceTest {
 
-  private val prisonerSearchClient: PrisonerSearchClient = mock()
-  private val prisonFinanceClient: PrisonFinanceClient = mock()
   private val medusaOrderClient: MedusaOrderClient = mock()
-  private val service = MedusaOrderService(prisonerSearchClient, prisonFinanceClient, medusaOrderClient)
+  private val service = MedusaOrderService(medusaOrderClient)
 
   @Test
   fun `createDraftOrder - returns response from client`() {
