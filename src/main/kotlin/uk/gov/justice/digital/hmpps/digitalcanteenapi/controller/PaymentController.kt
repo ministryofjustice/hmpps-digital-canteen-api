@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaOrderService
+import reactor.core.publisher.Mono
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerbalances.BalanceResponseDto
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.PrisonFinanceService
 
 @Tag(
   name = "Prisoner payment controller",
@@ -22,11 +24,11 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaOrderService
 @PreAuthorize("hasRole('ROLE_PIN_PHONE_CREDIT_API')")
 @RequestMapping(value = ["/api"], produces = [MediaType.APPLICATION_JSON_VALUE])
 class PaymentController(
-  private val canteenPaymentService: MedusaOrderService,
+  private val prisonFinanceService: PrisonFinanceService,
 ) {
 
   @Operation(
-    summary = "Enriches prisoner with information from BT, and prison API for balance information",
+    summary = "Retrieves information from prison API for balance/spends information",
     responses = [
       ApiResponse(responseCode = "200", description = "Enriched prisoner details returned successfully"),
       ApiResponse(responseCode = "404", description = "Prisoner not found"),
@@ -39,5 +41,5 @@ class PaymentController(
     @PathVariable
     @Parameter(description = "The prisoner number", example = "A1234BC", required = true)
     prisonerNumber: String,
-  ) = canteenPaymentService.getPrisonerBalance(prisonerNumber)
+  ): Mono<BalanceResponseDto> = prisonFinanceService.getPrisonerBalance(prisonerNumber)
 }

@@ -5,8 +5,8 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonerSearch.gene
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonerSearch.generated.Prisoner
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisoneradjudications.generated.ActivePunishmentDto
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.prisonfinance.generated.Account
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerenrichment.BalanceResponseDto
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerenrichment.PrisonerSearchResponseDto
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerbalances.BalanceResponseDto
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.prisonerbalances.PrisonerSearchResponseDto
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
