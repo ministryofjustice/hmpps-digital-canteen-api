@@ -19,7 +19,7 @@ class ProductMatchService {
 
     val matchedProducts = lplProducts.mapNotNull { lplProduct ->
       val medusaProduct = productsByHandle[
-        lplProduct.productCode.trim(),
+        "ic-${lplProduct.productCode.trim().lowercase()}",
       ]
 
       if (medusaProduct == null) {

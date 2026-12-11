@@ -25,7 +25,7 @@ class LocalProductListParseService : ProductListParser<LplProductDetails> {
         return@use emptyList()
       }
       val formatter = DataFormatter()
-      val headerRow = sheet.getRow(0)
+      val headerRow = sheet.getRow(1)
         ?: return@use emptyList()
 
       val headerMap = mutableMapOf<String, Int>()
@@ -42,7 +42,7 @@ class LocalProductListParseService : ProductListParser<LplProductDetails> {
       val lplProductList = mutableListOf<LplProductDetails>()
       val seenProductCodes = hashSetOf<String>()
 
-      for (rowIndex in 1..sheet.lastRowNum) {
+      for (rowIndex in (headerRow.rowNum + 1)..sheet.lastRowNum) {
         val row = sheet.getRow(rowIndex) ?: continue
 
         val productCode = row.value(
