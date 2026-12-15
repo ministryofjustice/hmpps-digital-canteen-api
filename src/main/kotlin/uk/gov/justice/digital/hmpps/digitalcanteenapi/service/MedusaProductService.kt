@@ -2,11 +2,11 @@ package uk.gov.justice.digital.hmpps.digitalcanteenapi.service
 
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.GetPrisonProductsResponse
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaOrderClient
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductClient
 
 @Service
 class MedusaProductService(
-  private val medusaOrderClient: MedusaOrderClient,
+  private val medusaProductClient: MedusaProductClient,
 ) {
 
   // :todo will be fleshed out as we progress
@@ -28,5 +28,5 @@ class MedusaProductService(
     limit: Int? = null,
     offset: Int? = null,
     category: String? = null,
-  ): GetPrisonProductsResponse = medusaOrderClient.getPrisonScopedProducts(prisonId, limit, offset, category)
+  ): GetPrisonProductsResponse = medusaProductClient.getPrisonScopedProducts(prisonId, limit, offset, category)
 }
