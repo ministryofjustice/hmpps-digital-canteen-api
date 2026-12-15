@@ -54,7 +54,7 @@ class NationalProductListParseService : ProductListParser<NplProduct> {
         )
 
         // Skip empty rows
-        if (icCode.isBlank() || icCode == "0") {
+        if (icCode.isBlank() || icCode == "PC" || icCode == "0") {
           continue
         }
         nplProductList.add(

@@ -3,11 +3,11 @@ package uk.gov.justice.digital.hmpps.digitalcanteenapi.service.importLPL
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.BatchProductsRequest
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.MatchedProduct
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductService
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductIngestionService
 
 @Service
 class SalesChannelService(
-  private val medusaProductService: MedusaProductService,
+  private val medusaProductIngestionService: MedusaProductIngestionService,
 ) {
 
   fun syncProduct(salesChannelId: String, matchedProducts: List<MatchedProduct>) {
@@ -15,13 +15,13 @@ class SalesChannelService(
       .map(MatchedProduct::productId)
       .toSet()
 
-    val currentProductIds = medusaProductService.getSalesChannelProductIds(salesChannelId)
+    val currentProductIds = medusaProductIngestionService.getSalesChannelProductIds(salesChannelId)
 
     val request = BatchProductsRequest(
       add = newProductIds - currentProductIds,
       remove = currentProductIds - newProductIds,
     )
-    medusaProductService.updateSalesChannelProducts(
+    medusaProductIngestionService.updateSalesChannelProducts(
       salesChannelId = salesChannelId,
       request,
     )

@@ -17,14 +17,14 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.WebClientErrorHandl
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.CreateProduct
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.ProductBatchRequest
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.ProductMetadata
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductClient
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductIngestionClient
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.config.ResourceNotFoundException
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.config.UpstreamException
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.wiremock.MedusaMockServer
 import java.util.Collections.emptyList
 
-class MedusaProductClientTest {
-  private lateinit var client: MedusaProductClient
+class MedusaProductIngestionClientTest {
+  private lateinit var client: MedusaProductIngestionClient
 
   @BeforeEach
   fun resetMocks() {
@@ -34,7 +34,7 @@ class MedusaProductClientTest {
       .findAndAddModules()
       .build()
     val webClientErrorHandler = WebClientErrorHandler(mapper)
-    client = MedusaProductClient(webClient, webClientErrorHandler, mapper)
+    client = MedusaProductIngestionClient(webClient, webClientErrorHandler, mapper)
   }
 
   @Test

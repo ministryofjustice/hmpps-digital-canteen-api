@@ -1,6 +1,5 @@
 package uk.gov.justice.digital.hmpps.digitalcanteenapi.controller
 
-import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
@@ -13,21 +12,17 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.GetPrisonProductsResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductService
-import java.math.BigDecimal
 
 @Tag(
-  name = "Prisoner payment controller",
-  description = "Prisoner finance and payment operations",
+  name = "Prison product controller",
+  description = "Prison product operations",
 )
 @RestController
 @Validated
 @PreAuthorize("hasRole('ROLE_PIN_PHONE_CREDIT_API')")
 @RequestMapping(value = ["/api"], produces = [MediaType.APPLICATION_JSON_VALUE])
-@Tag(
-  name = "Canteen Order",
-  description = "Canteen medusa endpoints for order operations",
-)
 class MedusaProductController(
   private val medusaProductService: MedusaProductService,
 ) {
@@ -46,35 +41,5 @@ class MedusaProductController(
     @RequestParam(required = false) limit: Int?,
     @RequestParam(required = false) offset: Int?,
     @RequestParam(required = false) category: String?,
-  ): PrisonProductsResponse = medusaProductService.getPrisonScopedProducts(prisonId, limit, offset, category)
-
-  data class PrisonProductsResponse(
-    val products: List<PrisonProduct>,
-    val categories: List<ProductCategory>,
-    val count: Int,
-    val limit: Int,
-    val offset: Int,
-    @JsonProperty("prison")
-    val prisonId: String,
-  )
-
-  data class ProductCategory(
-    val name: String,
-    val count: Int,
-  )
-
-  data class PrisonProduct(
-    val id: String,
-    val title: String,
-    val subtitle: String?,
-    val description: String?,
-    val thumbnail: String?,
-    val selectionCategory: String,
-    val variantId: String?,
-    val sku: String?,
-    val price: BigDecimal?,
-    val currencyCode: String,
-    val isPrisonPrice: Boolean,
-    val priceListId: String?,
-  )
+  ): GetPrisonProductsResponse = medusaProductService.getPrisonScopedProducts(prisonId, limit, offset, category)
 }

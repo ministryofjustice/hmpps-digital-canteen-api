@@ -1,76 +1,32 @@
 package uk.gov.justice.digital.hmpps.digitalcanteenapi.service
 
 import org.springframework.stereotype.Service
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.ProductBatchRequest
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.GetPrisonProductsResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaOrderClient
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductClient
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.controller.MedusaProductController
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.MedusaProduct
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.BatchProductsRequest
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.CreatePriceListDto
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.SalesChannelProduct
 
 @Service
 class MedusaProductService(
-  private val medusaProductClient: MedusaProductClient,
   private val medusaOrderClient: MedusaOrderClient,
 ) {
 
-  fun batchProducts(request: ProductBatchRequest) = medusaProductClient.batchProducts(request)
+  // :todo will be fleshed out as we progress
 
-  fun getRegions(prisonId: String) = medusaProductClient.getRegions(prisonId)
-
-  fun getSalesChannel(prisonId: String) = medusaProductClient.getSalesChannel(prisonId)
-
-  fun findPriceList(prisonCode: String) = medusaProductClient.findPriceList(prisonCode)
-
-  fun deletePriceList(priceListId: String) = medusaProductClient.deletePriceList(priceListId)
-
-  fun updateSalesChannelProducts(salesChannelId: String, request: BatchProductsRequest) = medusaProductClient.updateSalesChannelProducts(salesChannelId, request)
-
-  fun createPriceList(priceList: CreatePriceListDto, prisonId: String) = medusaProductClient.createPriceList(priceList, prisonId)
-
-  fun getAllProducts(): List<MedusaProduct> {
-    var products = mutableListOf<MedusaProduct>()
-    var offset = 0
-    val limit = 250
-    while (true) {
-      val response = medusaProductClient.getProducts(limit, offset)
-      products += response.products
-      if (response.products.size < limit) {
-        break
-      }
-      offset += limit
-    }
-    return products
-  }
-
-  fun getSalesChannelProductIds(
-    salesChannelId: String,
-  ): Set<String> {
-    var productIds = mutableListOf<SalesChannelProduct>()
-    var offset = 0
-    val limit = 250
-
-    while (true) {
-      val response = medusaProductClient.getSalesChannelProductIds(salesChannelId, limit, offset)
-      productIds += response.products
-
-      if (response.products.size < limit) {
-        break
-      }
-      offset += limit
-    }
-
-    return productIds.map { it.id }.toSet()
-  }
-
+  /**
+   * Retrieves the products available to a specific prison.
+   *
+   * Results can be paginated using [limit] and [offset], and optionally filtered by [category].
+   *
+   * @param prisonId The unique identifier for the prison
+   * @param limit The maximum number of products to return. If null, the client's default page size is used
+   * @param offset The number of products to skip before results are returned, for pagination. If null, starts from the first product
+   * @param category An optional category to filter products by. If null, products from all categories are returned
+   *
+   * @return A [GetPrisonProductsResponse] containing prison scoped products
+   */
   fun getPrisonScopedProducts(
     prisonId: String,
     limit: Int? = null,
     offset: Int? = null,
     category: String? = null,
-  ): MedusaProductController.PrisonProductsResponse {
-    return medusaOrderClient.getPrisonScopedProducts(prisonId, limit, offset, category)
-  }
+  ): GetPrisonProductsResponse = medusaOrderClient.getPrisonScopedProducts(prisonId, limit, offset, category)
 }

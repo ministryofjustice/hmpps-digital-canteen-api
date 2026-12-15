@@ -14,15 +14,14 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.gen
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.CreateDraftOrderRequest
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.CreateDraftOrderResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.GetDraftOrderResponse
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.GetPrisonProductsResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.config.UpstreamException
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.controller.MedusaProductController
 
 @Component
 class MedusaOrderClient(
   @Qualifier("medusaInternalWebClient") private val medusaInternalClient: WebClient,
   private val errorHandler: WebClientErrorHandler,
 ) {
-
 
   companion object {
     val logger: Logger = LoggerFactory.getLogger(MedusaOrderClient::class.java)
@@ -100,7 +99,7 @@ class MedusaOrderClient(
     limit: Int? = null,
     offset: Int? = null,
     category: String? = null,
-  ): MedusaProductController.PrisonProductsResponse = medusaInternalClient
+  ): GetPrisonProductsResponse = medusaInternalClient
     .get()
     .uri {
       it.path(GET_PRISON_SCOPED_PRODUCTS_URI)
@@ -121,7 +120,7 @@ class MedusaOrderClient(
           )
         }
     }
-    .bodyToMono(MedusaProductController.PrisonProductsResponse::class.java)
+    .bodyToMono(GetPrisonProductsResponse::class.java)
     .block()
     ?: throw UpstreamException(
       "Medusa returned an empty response when fetching products",

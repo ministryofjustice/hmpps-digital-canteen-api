@@ -15,7 +15,7 @@ class ProductMapper {
 
   fun toCreateProduct(product: NplProduct): CreateProduct = CreateProduct(
     title = product.shortDescription ?: product.description ?: product.icCode,
-    handle = "ic-${product.icCode.lowercase().replace(Regex("[^a-z0-9-]"), "-")}",
+    handle = product.icCode,
     subtitle = product.shortDescription,
     description = product.description,
     status = "published",
@@ -53,7 +53,7 @@ class ProductMapper {
   ): UpdateProduct = UpdateProduct(
     id = productId,
     title = product.shortDescription ?: product.description ?: product.icCode,
-    handle = "ic-${product.icCode.lowercase().replace(Regex("[^a-z0-9-]"), "-")}",
+    handle = product.icCode,
     subtitle = product.shortDescription,
     description = product.description,
     status = "published",

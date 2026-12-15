@@ -26,20 +26,20 @@ import java.math.BigDecimal
 class PriceListServiceTest {
 
   @Mock
-  private lateinit var medusaProductService: MedusaProductService
+  private lateinit var medusaProductIngestionService: MedusaProductIngestionService
 
   @InjectMocks
   private lateinit var service: PriceListService
 
   @BeforeEach
   fun setup() {
-    service = PriceListService(medusaProductService)
+    service = PriceListService(medusaProductIngestionService)
   }
 
   @Test
   fun `should delete existing price list and create new one`() {
     // Given
-    whenever(medusaProductService.findPriceList(PRISON_ID))
+    whenever(medusaProductIngestionService.findPriceList(PRISON_ID))
       .thenReturn(existingPriceList)
 
     // When
@@ -50,11 +50,11 @@ class PriceListServiceTest {
     )
 
     // Then
-    verify(medusaProductService).findPriceList(PRISON_ID)
-    verify(medusaProductService).deletePriceList("price-list-id")
+    verify(medusaProductIngestionService).findPriceList(PRISON_ID)
+    verify(medusaProductIngestionService).deletePriceList("price-list-id")
 
     argumentCaptor<CreatePriceListDto>().apply {
-      verify(medusaProductService).createPriceList(capture(), eq(PRISON_ID))
+      verify(medusaProductIngestionService).createPriceList(capture(), eq(PRISON_ID))
 
       val dto = firstValue
 
@@ -88,14 +88,14 @@ class PriceListServiceTest {
   @Test
   fun `should create price list when existing one does not exist`() {
     // Given
-    whenever(medusaProductService.findPriceList(PRISON_ID))
+    whenever(medusaProductIngestionService.findPriceList(PRISON_ID))
       .thenReturn(null)
 
     // When
     service.recreatePriceList(PRISON_ID, matchedProducts, region.id)
 
     // Then
-    verify(medusaProductService, never()).deletePriceList(any())
-    verify(medusaProductService).createPriceList(any(), eq(PRISON_ID))
+    verify(medusaProductIngestionService, never()).deletePriceList(any())
+    verify(medusaProductIngestionService).createPriceList(any(), eq(PRISON_ID))
   }
 }

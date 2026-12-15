@@ -36,7 +36,7 @@ class LocalProductListSyncServiceTest {
   lateinit var localProductListParseService: LocalProductListParseService
 
   @Mock
-  lateinit var medusaProductService: MedusaProductService
+  lateinit var medusaProductIngestionService: MedusaProductIngestionService
 
   @Mock
   lateinit var productMatchService: ProductMatchService
@@ -60,13 +60,13 @@ class LocalProductListSyncServiceTest {
     whenever(localProductListParseService.parse(any()))
       .thenReturn(localProducts)
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(medusaProducts)
 
-    whenever(medusaProductService.getRegions(PRISON_ID))
+    whenever(medusaProductIngestionService.getRegions(PRISON_ID))
       .thenReturn(region)
 
-    whenever(medusaProductService.getSalesChannel(PRISON_ID))
+    whenever(medusaProductIngestionService.getSalesChannel(PRISON_ID))
       .thenReturn(salesChannel)
 
     whenever(
@@ -121,7 +121,7 @@ class LocalProductListSyncServiceTest {
     )
 
     verifyNoInteractions(
-      medusaProductService,
+      medusaProductIngestionService,
       salesChannelService,
       productMatchService,
       priceListService,
@@ -139,7 +139,7 @@ class LocalProductListSyncServiceTest {
     assertThat(response.message).isEqualTo("Import failed: the uploaded file is empty..")
 
     verifyNoMoreInteractions(
-      medusaProductService,
+      medusaProductIngestionService,
       salesChannelService,
       productMatchService,
       priceListService,
@@ -151,7 +151,7 @@ class LocalProductListSyncServiceTest {
     whenever(localProductListParseService.parse(any()))
       .thenReturn(listOf(localProduct1))
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(emptyList())
 
     val response = service.syncProducts(mockFile, PRISON_ID)
@@ -171,10 +171,10 @@ class LocalProductListSyncServiceTest {
     whenever(localProductListParseService.parse(any()))
       .thenReturn(listOf(localProduct1))
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(listOf(medusaProduct1))
 
-    whenever(medusaProductService.getRegions(any()))
+    whenever(medusaProductIngestionService.getRegions(any()))
       .thenThrow(RuntimeException())
 
     val response = service.syncProducts(mockFile, PRISON_ID)
@@ -188,13 +188,13 @@ class LocalProductListSyncServiceTest {
     whenever(localProductListParseService.parse(any()))
       .thenReturn(listOf(localProduct1))
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(listOf(medusaProduct1))
 
-    whenever(medusaProductService.getRegions(any()))
+    whenever(medusaProductIngestionService.getRegions(any()))
       .thenReturn(region)
 
-    whenever(medusaProductService.getSalesChannel(any()))
+    whenever(medusaProductIngestionService.getSalesChannel(any()))
       .thenThrow(RuntimeException())
 
     val response = service.syncProducts(mockFile, PRISON_ID)
@@ -211,13 +211,13 @@ class LocalProductListSyncServiceTest {
     whenever(localProductListParseService.parse(any<InputStream>()))
       .thenReturn(listOf(localProduct1))
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(listOf(medusaProduct1))
 
-    whenever(medusaProductService.getRegions(PRISON_ID))
+    whenever(medusaProductIngestionService.getRegions(PRISON_ID))
       .thenReturn(region)
 
-    whenever(medusaProductService.getSalesChannel(PRISON_ID))
+    whenever(medusaProductIngestionService.getSalesChannel(PRISON_ID))
       .thenReturn(salesChannel)
 
     whenever(
@@ -269,13 +269,13 @@ class LocalProductListSyncServiceTest {
     whenever(localProductListParseService.parse(any<InputStream>()))
       .thenReturn(localProducts)
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(medusaProducts)
 
-    whenever(medusaProductService.getRegions(PRISON_ID))
+    whenever(medusaProductIngestionService.getRegions(PRISON_ID))
       .thenReturn(region)
 
-    whenever(medusaProductService.getSalesChannel(PRISON_ID))
+    whenever(medusaProductIngestionService.getSalesChannel(PRISON_ID))
       .thenReturn(salesChannel)
 
     whenever(
@@ -289,15 +289,15 @@ class LocalProductListSyncServiceTest {
 
     inOrder(
       localProductListParseService,
-      medusaProductService,
+      medusaProductIngestionService,
       productMatchService,
       salesChannelService,
       priceListService,
     ).apply {
       verify(localProductListParseService).parse(any())
-      verify(medusaProductService).getAllProducts()
-      verify(medusaProductService).getRegions(any())
-      verify(medusaProductService).getSalesChannel(any())
+      verify(medusaProductIngestionService).getAllProducts()
+      verify(medusaProductIngestionService).getRegions(any())
+      verify(medusaProductIngestionService).getSalesChannel(any())
       verify(productMatchService)
         .match(any(), any())
       verify(salesChannelService)

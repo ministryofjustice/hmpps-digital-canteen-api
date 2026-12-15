@@ -12,12 +12,11 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoMoreInteractions
 import org.mockito.kotlin.whenever
-import org.springframework.aot.hint.TypeReference.listOf
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.DeletedResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.ProductBatchRequest
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.ProductBatchResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.ProductReference
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductClient
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductIngestionClient
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.MedusaProduct
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.ProductListResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.ProductMetadata
@@ -26,13 +25,13 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.SalesChann
 import java.util.Collections.emptyList
 
 @ExtendWith(MockitoExtension::class)
-class MedusaProductServiceTest {
+class MedusaProductIngestionServiceTest {
 
   @Mock
-  private lateinit var medusaProductClient: MedusaProductClient
+  private lateinit var medusaProductIngestionClient: MedusaProductIngestionClient
 
   @InjectMocks
-  private lateinit var medusaProductService: MedusaProductService
+  private lateinit var medusaProductIngestionService: MedusaProductIngestionService
 
   @Test
   fun `getAllProducts should return products from single page`() {
@@ -51,7 +50,7 @@ class MedusaProductServiceTest {
     )
 
     whenever(
-      medusaProductClient.getProducts(any(), any()),
+      medusaProductIngestionClient.getProducts(any(), any()),
     ).thenReturn(
       ProductListResponse(
         products = listOf(products),
@@ -59,12 +58,12 @@ class MedusaProductServiceTest {
     )
 
     // When
-    val result = medusaProductService.getAllProducts()
+    val result = medusaProductIngestionService.getAllProducts()
 
     // Then
     assertEquals(products, result.first())
 
-    verify(medusaProductClient).getProducts(250, 0)
+    verify(medusaProductIngestionClient).getProducts(250, 0)
   }
 
   @Test
@@ -91,7 +90,7 @@ class MedusaProductServiceTest {
     )
 
     whenever(
-      medusaProductClient.getProducts(250, 0),
+      medusaProductIngestionClient.getProducts(250, 0),
     ).thenReturn(
       ProductListResponse(
         products = firstPageProducts,
@@ -99,7 +98,7 @@ class MedusaProductServiceTest {
     )
 
     whenever(
-      medusaProductClient.getProducts(250, 250),
+      medusaProductIngestionClient.getProducts(250, 250),
     ).thenReturn(
       ProductListResponse(
         products = listOf(secondPageProducts),
@@ -107,14 +106,14 @@ class MedusaProductServiceTest {
     )
 
     // When
-    val result = medusaProductService.getAllProducts()
+    val result = medusaProductIngestionService.getAllProducts()
 
     // Then
     assertEquals(251, result.size)
 
-    verify(medusaProductClient).getProducts(250, 0)
-    verify(medusaProductClient).getProducts(250, 250)
-    verifyNoMoreInteractions(medusaProductClient)
+    verify(medusaProductIngestionClient).getProducts(250, 0)
+    verify(medusaProductIngestionClient).getProducts(250, 250)
+    verifyNoMoreInteractions(medusaProductIngestionClient)
   }
 
   @Test
@@ -139,15 +138,15 @@ class MedusaProductServiceTest {
       ),
     )
 
-    whenever(medusaProductClient.batchProducts(request))
+    whenever(medusaProductIngestionClient.batchProducts(request))
       .thenReturn(response)
 
     // When
-    val result = medusaProductService.batchProducts(request)
+    val result = medusaProductIngestionService.batchProducts(request)
 
     // Then
     assertEquals(response, result)
-    verify(medusaProductClient).batchProducts(request)
+    verify(medusaProductIngestionClient).batchProducts(request)
   }
 
   @Test
@@ -156,7 +155,7 @@ class MedusaProductServiceTest {
     val salesChannelId = "sc_123"
 
     whenever(
-      medusaProductClient.getSalesChannelProductIds(
+      medusaProductIngestionClient.getSalesChannelProductIds(
         salesChannelId,
         250,
         0,
@@ -174,12 +173,12 @@ class MedusaProductServiceTest {
     )
 
     // When
-    val result = medusaProductService.getSalesChannelProductIds(salesChannelId)
+    val result = medusaProductIngestionService.getSalesChannelProductIds(salesChannelId)
 
     // Then
     assertEquals(setOf("p1", "p2"), result)
 
-    verify(medusaProductClient)
+    verify(medusaProductIngestionClient)
       .getSalesChannelProductIds(salesChannelId, 250, 0)
   }
 
@@ -208,7 +207,7 @@ class MedusaProductServiceTest {
     )
 
     whenever(
-      medusaProductClient.getSalesChannelProductIds(
+      medusaProductIngestionClient.getSalesChannelProductIds(
         salesChannelId,
         250,
         0,
@@ -216,7 +215,7 @@ class MedusaProductServiceTest {
     ).thenReturn(firstPage)
 
     whenever(
-      medusaProductClient.getSalesChannelProductIds(
+      medusaProductIngestionClient.getSalesChannelProductIds(
         salesChannelId,
         250,
         250,
@@ -224,24 +223,24 @@ class MedusaProductServiceTest {
     ).thenReturn(secondPage)
 
     // When
-    val result = medusaProductService.getSalesChannelProductIds(salesChannelId)
+    val result = medusaProductIngestionService.getSalesChannelProductIds(salesChannelId)
 
     // Then
     assertEquals(252, result.size)
     assertTrue(result.contains("p1"))
     assertTrue(result.contains("p252"))
 
-    verify(medusaProductClient)
+    verify(medusaProductIngestionClient)
       .getSalesChannelProductIds(salesChannelId, 250, 0)
 
-    verify(medusaProductClient)
+    verify(medusaProductIngestionClient)
       .getSalesChannelProductIds(salesChannelId, 250, 250)
   }
 
   @Test
   fun `should return empty set when no products found`() {
     whenever(
-      medusaProductClient.getSalesChannelProductIds(
+      medusaProductIngestionClient.getSalesChannelProductIds(
         "sc_123",
         250,
         0,
@@ -255,7 +254,7 @@ class MedusaProductServiceTest {
       ),
     )
 
-    val result = medusaProductService.getSalesChannelProductIds("sc_123")
+    val result = medusaProductIngestionService.getSalesChannelProductIds("sc_123")
 
     assertTrue(result.isEmpty())
   }
