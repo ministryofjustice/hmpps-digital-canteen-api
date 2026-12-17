@@ -8,6 +8,10 @@ plugins {
   kotlin("plugin.spring") version "2.4.21"
 }
 
+// Override Spring Boot managed Netty version to address CVE in io.netty:netty-codec-http3 [4.2.2.Final,4.2.22.Final)
+// Remove once Spring Boot's managed Netty version is >= 4.2.22.Final
+ext["netty.version"] = "4.2.22.Final"
+
 dependencies {
   implementation("uk.gov.justice.service.hmpps:hmpps-kotlin-spring-boot-starter:3.1.0")
   implementation("org.springframework.boot:spring-boot-starter-webflux")
