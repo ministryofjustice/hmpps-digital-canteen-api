@@ -3,14 +3,10 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 plugins {
-  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.2"
+  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.5"
   id("org.openapi.generator") version "7.28.0"
   kotlin("plugin.spring") version "2.4.21"
 }
-
-// Override Spring Boot managed Netty version to address CVE in io.netty:netty-codec-http3 [4.2.2.Final,4.2.22.Final)
-// Remove once Spring Boot's managed Netty version is >= 4.2.22.Final
-ext["netty.version"] = "4.2.22.Final"
 
 dependencies {
   implementation("uk.gov.justice.service.hmpps:hmpps-kotlin-spring-boot-starter:3.1.0")
