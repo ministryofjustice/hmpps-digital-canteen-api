@@ -7,12 +7,12 @@ import org.springframework.web.multipart.MultipartFile
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.localproductlistimportapi.generated.ImportLocalProductListResponse
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.MedusaRegion
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.MedusaSalesChannel
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductService
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductIngestionService
 
 @Service
 class LocalProductListSyncService(
   private val parser: LocalProductListParseService,
-  private val medusaProductService: MedusaProductService,
+  private val medusaProductIngestionService: MedusaProductIngestionService,
   private val productMatchService: ProductMatchService,
   private val salesChannelService: SalesChannelService,
   private val priceListService: PriceListService,
@@ -46,7 +46,7 @@ class LocalProductListSyncService(
       )
     }
     // Retrieve all products from Medusa
-    val medusaProducts = medusaProductService.getAllProducts()
+    val medusaProducts = medusaProductIngestionService.getAllProducts()
 
     if (medusaProducts.isEmpty()) {
       logger.warn("No products returned from Medusa")
@@ -63,8 +63,8 @@ class LocalProductListSyncService(
 
     try {
       // Retrieve the region and sales channel for the requested prison
-      region = medusaProductService.getRegions(prisonId)
-      salesChannel = medusaProductService.getSalesChannel(prisonId)
+      region = medusaProductIngestionService.getRegions(prisonId)
+      salesChannel = medusaProductIngestionService.getSalesChannel(prisonId)
     } catch (e: Exception) {
       logger.warn("Prison configuration missing for prison {} : {}", prisonId, e.message)
 

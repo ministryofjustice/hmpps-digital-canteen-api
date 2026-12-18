@@ -9,12 +9,12 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.gener
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.mapping.nplProductMapper.ProductMapper
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.MedusaProduct
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importnpl.NplProduct
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductService
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductIngestionService
 
 @Service
 class NationalProductListSyncService(
   private val parser: NationalProductListParseService,
-  private val medusaProductService: MedusaProductService,
+  private val medusaProductIngestionService: MedusaProductIngestionService,
   private val productMapper: ProductMapper,
 ) {
   companion object {
@@ -23,7 +23,7 @@ class NationalProductListSyncService(
 
   fun syncProducts(file: MultipartFile): ProductBatchResponse {
     val uploadedProducts = parser.parse(file.inputStream)
-    val existingProducts = medusaProductService.getAllProducts()
+    val existingProducts = medusaProductIngestionService.getAllProducts()
 
     val existingByHandle = existingProducts
       .filter { !it.handle.isNullOrBlank() }
@@ -61,7 +61,7 @@ class NationalProductListSyncService(
       delete = deleteProducts,
     )
 
-    return medusaProductService.batchProducts(request)
+    return medusaProductIngestionService.batchProducts(request)
   }
 
   private fun hasChanged(

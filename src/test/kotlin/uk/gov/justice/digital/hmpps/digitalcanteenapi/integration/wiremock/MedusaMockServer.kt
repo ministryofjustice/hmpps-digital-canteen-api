@@ -308,6 +308,72 @@ class MedusaMockServer : WireMockServer(WIREMOCK_PORT) {
         ),
     )
   }
+
+  fun stubGetPrisonScopedProducts(prisonId: String) {
+    stubFor(
+      get(urlPathEqualTo("/internal/canteen/products/$prisonId/prison-products"))
+        .willReturn(
+          aResponse()
+            .withStatus(200)
+            .withHeader("Content-Type", "application/json")
+            .withBody(
+              """
+            {
+              "prison": "$prisonId",
+              "region_id": "reg_01",
+              "sales_channel_id": "sc_01",
+              "category": null,
+              "categories": [
+                {
+                  "name": "FRUIT",
+                  "count": 1
+                }
+              ],
+              "count": 1,
+              "limit": 50,
+              "offset": 0,
+              "products": [
+                {
+                  "id": "prod_01",
+                  "title": "Banana",
+                  "description": "Single banana",
+                  "thumbnail": null,
+                  "selectionCategory": "FRUIT",
+                  "allergens": null,
+                  "variantId": "variant_01",
+                  "price": 0.85,
+                  "currencyCode": "gbp"
+                }
+              ]
+            }
+              """.trimIndent(),
+            ),
+        ),
+    )
+  }
+
+  fun stubGetPrisonScopedProductsError(prisonId: String, status: Int, body: String) {
+    stubFor(
+      get(urlPathEqualTo("/internal/canteen/products/$prisonId/prison-products"))
+        .willReturn(
+          aResponse()
+            .withStatus(status)
+            .withHeader("Content-Type", "text/plain")
+            .withBody(body),
+        ),
+    )
+  }
+
+  fun stubGetPrisonScopedProductsEmpty(prisonId: String) {
+    stubFor(
+      get(urlPathEqualTo("/internal/canteen/products/$prisonId/prison-products"))
+        .willReturn(
+          aResponse()
+            .withStatus(200)
+            .withHeader("Content-Type", "application/json"),
+        ),
+    )
+  }
 }
 
 class MedusaApiExtension :

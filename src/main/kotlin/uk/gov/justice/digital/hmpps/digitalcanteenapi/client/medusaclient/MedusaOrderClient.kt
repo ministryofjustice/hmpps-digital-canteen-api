@@ -23,6 +23,7 @@ class MedusaOrderClient(
 
   companion object {
     val logger: Logger = LoggerFactory.getLogger(MedusaOrderClient::class.java)
+    private const val GET_PRISON_SCOPED_PRODUCTS_URI = "/internal/canteen/products/{prisonId}/prison-products"
   }
 
   fun createDraftOrder(createDraftOrderRequest: CreateDraftOrderRequest, cartId: String): CreateDraftOrderResponse = medusaInternalClient

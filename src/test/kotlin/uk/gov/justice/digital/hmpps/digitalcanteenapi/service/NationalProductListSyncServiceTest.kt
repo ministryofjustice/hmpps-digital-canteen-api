@@ -36,7 +36,7 @@ class NationalProductListSyncServiceTest {
   lateinit var parser: NationalProductListParseService
 
   @Mock
-  lateinit var medusaProductService: MedusaProductService
+  lateinit var medusaProductIngestionService: MedusaProductIngestionService
 
   @Mock
   lateinit var productMapper: ProductMapper
@@ -67,7 +67,7 @@ class NationalProductListSyncServiceTest {
       .thenReturn(listOf(uploadedProduct))
 
     whenever(
-      medusaProductService.getAllProducts(),
+      medusaProductIngestionService.getAllProducts(),
     ).thenReturn(emptyList())
 
     val createRequest = mock<CreateProduct>()
@@ -83,7 +83,7 @@ class NationalProductListSyncServiceTest {
       ),
     )
 
-    whenever(medusaProductService.batchProducts(any()))
+    whenever(medusaProductIngestionService.batchProducts(any()))
       .thenReturn(expectedResponse)
 
     // When
@@ -96,7 +96,7 @@ class NationalProductListSyncServiceTest {
 
     val requestCaptor = argumentCaptor<ProductBatchRequest>()
 
-    verify(medusaProductService)
+    verify(medusaProductIngestionService)
       .batchProducts(requestCaptor.capture())
 
     with(requestCaptor.firstValue) {
@@ -155,7 +155,7 @@ class NationalProductListSyncServiceTest {
     whenever(parser.parse(any()))
       .thenReturn(listOf(uploadedProduct))
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(listOf(existingProduct))
 
     whenever(
@@ -174,7 +174,7 @@ class NationalProductListSyncServiceTest {
       ),
     )
 
-    whenever(medusaProductService.batchProducts(any()))
+    whenever(medusaProductIngestionService.batchProducts(any()))
       .thenReturn(expectedResponse)
 
     // When
@@ -186,7 +186,7 @@ class NationalProductListSyncServiceTest {
 
     val captor = argumentCaptor<ProductBatchRequest>()
 
-    verify(medusaProductService)
+    verify(medusaProductIngestionService)
       .batchProducts(captor.capture())
 
     with(captor.firstValue) {
@@ -230,7 +230,7 @@ class NationalProductListSyncServiceTest {
     whenever(parser.parse(any()))
       .thenReturn(listOf(uploadedProduct))
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(listOf(existingProduct))
 
     val expectedResponse = ProductBatchResponse(
@@ -242,7 +242,7 @@ class NationalProductListSyncServiceTest {
       ),
     )
 
-    whenever(medusaProductService.batchProducts(any()))
+    whenever(medusaProductIngestionService.batchProducts(any()))
       .thenReturn(expectedResponse)
 
     // When
@@ -254,7 +254,7 @@ class NationalProductListSyncServiceTest {
 
     val captor = argumentCaptor<ProductBatchRequest>()
 
-    verify(medusaProductService)
+    verify(medusaProductIngestionService)
       .batchProducts(captor.capture())
 
     with(captor.firstValue) {
@@ -311,7 +311,7 @@ class NationalProductListSyncServiceTest {
     whenever(parser.parse(any()))
       .thenReturn(listOf(uploadedProduct))
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(listOf(existingProduct1, existingProduct2))
 
     val expectedResponse = ProductBatchResponse(
@@ -323,7 +323,7 @@ class NationalProductListSyncServiceTest {
       ),
     )
 
-    whenever(medusaProductService.batchProducts(any()))
+    whenever(medusaProductIngestionService.batchProducts(any()))
       .thenReturn(expectedResponse)
 
     // When
@@ -338,7 +338,7 @@ class NationalProductListSyncServiceTest {
 
     val captor = argumentCaptor<ProductBatchRequest>()
 
-    verify(medusaProductService)
+    verify(medusaProductIngestionService)
       .batchProducts(captor.capture())
 
     with(captor.firstValue) {
@@ -382,7 +382,7 @@ class NationalProductListSyncServiceTest {
     whenever(parser.parse(any()))
       .thenReturn(listOf(uploadedProduct))
 
-    whenever(medusaProductService.getAllProducts())
+    whenever(medusaProductIngestionService.getAllProducts())
       .thenReturn(listOf(existingProduct))
 
     val expectedResponse = ProductBatchResponse(
@@ -394,7 +394,7 @@ class NationalProductListSyncServiceTest {
       ),
     )
 
-    whenever(medusaProductService.batchProducts(any()))
+    whenever(medusaProductIngestionService.batchProducts(any()))
       .thenReturn(expectedResponse)
 
     // When
@@ -409,7 +409,7 @@ class NationalProductListSyncServiceTest {
 
     val captor = argumentCaptor<ProductBatchRequest>()
 
-    verify(medusaProductService)
+    verify(medusaProductIngestionService)
       .batchProducts(captor.capture())
 
     with(captor.firstValue) {
