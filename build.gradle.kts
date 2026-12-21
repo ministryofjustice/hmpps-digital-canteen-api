@@ -3,34 +3,34 @@ import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 plugins {
-  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.5"
+  id("uk.gov.justice.hmpps.gradle-spring-boot") version "11.1.6"
   id("org.openapi.generator") version "7.28.0"
-  kotlin("plugin.spring") version "2.4.21"
+  kotlin("plugin.spring") version "2.5.0"
 }
 
 dependencies {
   implementation("uk.gov.justice.service.hmpps:hmpps-kotlin-spring-boot-starter:3.1.0")
   implementation("org.springframework.boot:spring-boot-starter-webflux")
   implementation("org.springframework.boot:spring-boot-starter-webclient")
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
-  implementation("org.apache.poi:poi:6.0.0")
-  implementation("org.apache.poi:poi-ooxml:6.0.0")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
+  implementation("org.apache.poi:poi:6.0.1")
+  implementation("org.apache.poi:poi-ooxml:6.0.1")
   implementation("org.springframework.boot:spring-boot-starter-web")
 
   // OpenAPI dependencies
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.2.0")
-  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.0")
+  implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
   constraints {
     implementation("org.webjars:swagger-ui:5.36.0")
   }
-  implementation("org.springdoc:springdoc-openapi-starter-common:3.2.0")
+  implementation("org.springdoc:springdoc-openapi-starter-common:3.3.0")
   constraints {
     implementation("org.webjars:swagger-ui:5.36.0")
   }
 
   testImplementation("uk.gov.justice.service.hmpps:hmpps-kotlin-spring-boot-starter-test:3.1.0")
   testImplementation("org.springframework.boot:spring-boot-starter-webflux-test")
-  testImplementation("org.wiremock:wiremock-standalone:3.13.2")
+  testImplementation("org.wiremock:wiremock-standalone:3.13.3")
   testImplementation("io.swagger.parser.v3:swagger-parser:2.1.49") {
     exclude(group = "io.swagger.core.v3")
   }
