@@ -6,7 +6,10 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.GetPrisonProductsResponse
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.ProductDetails
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductClient
+import java.math.BigDecimal
+import java.util.Collections.emptyList
 
 class MedusaProductServiceTest {
 
@@ -35,6 +38,16 @@ class MedusaProductServiceTest {
     verify(medusaProductClient).getPrisonScopedProducts(PRISON_ID, 10, 20, "FRUIT")
   }
 
+  @Test
+  fun `getProductDetails - returns response from client`() {
+    val productDetailsResponse = productDetailsResponse()
+    whenever(medusaProductClient.getProductDetails(PRODUCT_ID, PRISON_ID)).thenReturn(productDetailsResponse)
+
+    val result = service.getProductDetails(PRODUCT_ID, PRISON_ID)
+    assertThat(result).isEqualTo(productDetailsResponse)
+    verify(medusaProductClient).getProductDetails(PRODUCT_ID, PRISON_ID)
+  }
+
   private fun productsResponse(
     category: String? = null,
     limit: Int = 50,
@@ -51,7 +64,22 @@ class MedusaProductServiceTest {
     products = emptyList(),
   )
 
+  private fun productDetailsResponse() = ProductDetails(
+    id = PRODUCT_ID,
+    title = "",
+    description = "",
+    thumbnail = null,
+    selectionCategory = "",
+    allergens = emptyList(),
+    variantId = "",
+    price = BigDecimal.valueOf(10),
+    mayContain = null,
+    nutrition = null,
+    ingredients = null,
+  )
+
   companion object {
     private const val PRISON_ID = "MDI"
+    private const val PRODUCT_ID = "PROD_45657"
   }
 }

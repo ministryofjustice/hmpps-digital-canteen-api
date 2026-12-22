@@ -2,6 +2,7 @@ package uk.gov.justice.digital.hmpps.digitalcanteenapi.service
 
 import org.springframework.stereotype.Service
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.GetPrisonProductsResponse
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaapiclient.generated.ProductDetails
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductClient
 
 @Service
@@ -29,4 +30,16 @@ class MedusaProductService(
     offset: Int? = null,
     category: String? = null,
   ): GetPrisonProductsResponse = medusaProductClient.getPrisonScopedProducts(prisonId, limit, offset, category)
+
+  /**
+   * Retrieves the product details and pricing for a given product and prison.
+   *
+   * @param {string} productId - The unique identifier for the product.
+   * @param {string} prisonId - The unique identifier for the prison, used to fetch the product's price from the price list.
+   * @returns {object} productDetails The product details, including prison-specific pricing.
+   */
+  fun getProductDetails(
+    productId: String,
+    prisonId: String,
+  ): ProductDetails = medusaProductClient.getProductDetails(productId, prisonId)
 }

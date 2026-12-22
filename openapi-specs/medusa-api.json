@@ -545,6 +545,172 @@
           }
         }
       },
+      "ProductDetails": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "thumbnail",
+          "selectionCategory",
+          "allergens",
+          "variantId",
+          "price",
+          "may_contain",
+          "nutrition",
+          "ingredients"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The product ID",
+            "example": "prod_01M9G6KTGC36AZZ5XC3KKH06F5"
+          },
+          "title": {
+            "type": "string",
+            "description": "Product title",
+            "example": "12pk Mini Cookie Creams"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Product description",
+            "example": "Nutini Mini Cream biscuits"
+          },
+          "thumbnail": {
+            "type": "string",
+            "nullable": true,
+            "description": "URL of the product's image"
+          },
+          "selectionCategory": {
+            "type": "string",
+            "description": "The selection category, or UNCATEGORISED",
+            "example": "BISCUITS"
+          },
+          "allergens": {
+            "type": "array",
+            "nullable": true,
+            "description": "The allergens the product contains: null if not known yet, empty if it has none",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "MILK",
+              "WHEAT"
+            ]
+          },
+          "variantId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The product's variant, to add to a basket",
+            "example": "variant_01M9G6KV1VX3EG62MNFVKN37PV"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true,
+            "description": "The price in pounds, or null if it has no price",
+            "example": 1.25
+          },
+          "may_contain": {
+            "type": "array",
+            "nullable": true,
+            "description": "The ingredients the product contain: null if non known",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "soy"
+            ]
+          },
+          "nutrition": {
+            "type": "object",
+            "nullable": true,
+            "description": "Product nutritional information in NielsenIQ Brandbank format. Null if not known, empty arrays if no nutritional information is available.",
+            "properties": {
+              "columnHeaders": {
+                "type": "array",
+                "description": "Nutrition measurement headers, such as Per 100g.",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rowData": {
+                "type": "array",
+                "description": "Nutritional values for each nutrient.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "nutrient": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "nutrient",
+                    "values"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "columnHeaders",
+              "rowData"
+            ],
+            "additionalProperties": false,
+            "example": {
+              "columnHeaders": [
+                "Per 100g"
+              ],
+              "rowData": [
+                {
+                  "nutrient": "Energy",
+                  "values": ["450kJ"]
+                },
+                {
+                  "nutrient": "Fat",
+                  "values": ["12g"]
+                },
+                {
+                  "nutrient": "of which saturates",
+                  "values": ["4g"]
+                },
+                {
+                  "nutrient": "Carbohydrate",
+                  "values": ["30g"]
+                },
+                {
+                  "nutrient": "of which sugars",
+                  "values": ["10g"]
+                },
+                {
+                  "nutrient": "Protein",
+                  "values": ["5g"]
+                },
+                {
+                  "nutrient": "Salt",
+                  "values": ["0.5g"]
+                }
+              ]
+            }
+          },
+         "ingredients": {
+            "type": "array",
+            "nullable": true,
+            "description": "The ingredients the product contain: null if non known",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "vegetarian"
+            ]
+          }
+        }
+      },
       "ErrorResponse": {
         "type": "object",
         "required": [

@@ -80,7 +80,11 @@ class MedusaProductClientTest {
 
   @Test
   fun `getPrisonScopedProducts - throws UpstreamException when Medusa returns an error`() {
-    server.stubGetPrisonScopedProductsError(PRISON_ID, status = 500, body = "Internal error")
+    server.stubProductsError(
+      status = 500,
+      body = "Internal error",
+      url = "/internal/canteen/products/$PRISON_ID/prison-products",
+    )
 
     assertThatThrownBy { client.getPrisonScopedProducts(PRISON_ID) }
       .isInstanceOf(UpstreamException::class.java)
@@ -89,9 +93,14 @@ class MedusaProductClientTest {
       .hasMessageContaining("Internal error")
   }
 
+
   @Test
   fun `getPrisonScopedProducts - throws UpstreamException when Medusa returns a 404`() {
-    server.stubGetPrisonScopedProductsError(PRISON_ID, status = 404, body = "Prison not found")
+    server.stubProductsError(
+      status = 404,
+      body = "Prison not found",
+      url = "/internal/canteen/products/$PRISON_ID/prison-products",
+    )
 
     assertThatThrownBy { client.getPrisonScopedProducts(PRISON_ID) }
       .isInstanceOf(UpstreamException::class.java)
@@ -99,8 +108,51 @@ class MedusaProductClientTest {
       .hasMessageContaining("Prison not found")
   }
 
+  @Test
+  fun `getProductDetails - returns product details`() {
+    server.stubGetProductDetails(PRODUCT_ID)
+    val result = client.getProductDetails(PRODUCT_ID, PRISON_ID)
+
+    assertThat(result).isNotNull
+    assertThat(result.id).isEqualTo(PRODUCT_ID)
+    assertThat(result.title).isEqualTo("12pk Mini Cookie Creams")
+    assertThat(result.nutrition).isNotNull
+  }
+
+  @Test
+  fun `getProductDetails - throws UpstreamException when Medusa returns an error`() {
+    server.stubProductsError(status = 500, body = "Internal error", url = "/internal/canteen/product/$PRODUCT_ID")
+
+    assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
+      .isInstanceOf(UpstreamException::class.java)
+      .hasMessageContaining("Failed to fetch product details")
+      .hasMessageContaining("500")
+      .hasMessageContaining("Internal error")
+  }
+
+  @Test
+  fun `getProductDetails -throws UpstreamException when product not found`() {
+    server.stubProductsError(status = 404, body = "Product not found", url = "/internal/canteen/product/$PRODUCT_ID")
+    assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
+      .isInstanceOf(UpstreamException::class.java)
+      .hasMessageContaining("404")
+      .hasMessageContaining("Product not found")
+  }
+
+  @Test
+  fun `getProductDetails - throws UpstreamException when when prison not found`() {
+    server.stubProductsError(status = 404, body = "Prison not found", url = "/internal/canteen/product/$PRODUCT_ID")
+
+    assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
+      .isInstanceOf(UpstreamException::class.java)
+      .hasMessageContaining("404")
+      .hasMessageContaining("Prison not found")
+  }
+
+
   companion object {
     private const val PRISON_ID = "MDI"
+    private const val PRODUCT_ID = "prod_01MAEQ72K4QXBJWECZNV5FDTZ7"
 
     private fun productsPath(prisonId: String) = "/internal/canteen/products/$prisonId/prison-products"
 
