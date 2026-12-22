@@ -93,7 +93,6 @@ class MedusaProductClientTest {
       .hasMessageContaining("Internal error")
   }
 
-
   @Test
   fun `getPrisonScopedProducts - throws UpstreamException when Medusa returns a 404`() {
     server.stubProductsError(
@@ -148,7 +147,6 @@ class MedusaProductClientTest {
       .hasMessageContaining("404")
       .hasMessageContaining("Prison not found")
   }
-
 
   companion object {
     private const val PRISON_ID = "MDI"

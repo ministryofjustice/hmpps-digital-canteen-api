@@ -425,7 +425,7 @@ class MedusaMockServer : WireMockServer(WIREMOCK_PORT) {
                   "Wholemeal wheat flour, Soy, Milk, water, yeast, salt, sunflower oil"
               ]
            }
-            """.trimIndent(),
+              """.trimIndent(),
             ),
         ),
     )
