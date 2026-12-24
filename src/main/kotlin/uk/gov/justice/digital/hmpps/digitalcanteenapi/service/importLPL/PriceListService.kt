@@ -5,18 +5,17 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.CreatePric
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.MatchedProduct
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.PriceListMetadata
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.model.importlpl.PriceListPrice
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductService
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.importLPL.LocalProductListSyncService
+import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.MedusaProductIngestionService
 
 @Service
 class PriceListService(
-  private val medusaProductService: MedusaProductService,
+  private val medusaProductIngestionService: MedusaProductIngestionService,
 ) {
 
   fun recreatePriceList(prisonId: String, matchedProducts: List<MatchedProduct>, regionId: String) {
-    medusaProductService.findPriceList(prisonId)?.let {
+    medusaProductIngestionService.findPriceList(prisonId)?.let {
       LocalProductListSyncService.Companion.logger.info("Found PriceList for prison {}, now deleting it.", prisonId)
-      medusaProductService.deletePriceList(it.id)
+      medusaProductIngestionService.deletePriceList(it.id)
     }
 
     val priceList = CreatePriceListDto(
@@ -35,6 +34,6 @@ class PriceListService(
         )
       },
     )
-    medusaProductService.createPriceList(priceList, prisonId)
+    medusaProductIngestionService.createPriceList(priceList, prisonId)
   }
 }

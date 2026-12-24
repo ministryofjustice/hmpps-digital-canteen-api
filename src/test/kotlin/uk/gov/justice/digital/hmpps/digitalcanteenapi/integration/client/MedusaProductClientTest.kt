@@ -1,213 +1,159 @@
 package uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.client
 
-import com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor
+import com.github.tomakehurst.wiremock.client.WireMock.absent
+import com.github.tomakehurst.wiremock.client.WireMock.equalTo
 import com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor
-import com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterAll
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import org.springframework.web.reactive.function.client.WebClient
-import tools.jackson.databind.json.JsonMapper
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.WebClientErrorHandler
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.CreateProduct
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.ProductBatchRequest
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.createproduct.generated.ProductMetadata
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.client.medusaclient.MedusaProductClient
-import uk.gov.justice.digital.hmpps.digitalcanteenapi.config.ResourceNotFoundException
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.config.UpstreamException
 import uk.gov.justice.digital.hmpps.digitalcanteenapi.integration.wiremock.MedusaMockServer
-import java.util.Collections.emptyList
 
 class MedusaProductClientTest {
   private lateinit var client: MedusaProductClient
 
   @BeforeEach
   fun resetMocks() {
-    server.resetRequests()
+    server.resetAll()
     val webClient = WebClient.create("http://localhost:${server.port()}")
-    val mapper = JsonMapper.builder()
-      .findAndAddModules()
-      .build()
-    val webClientErrorHandler = WebClientErrorHandler(mapper)
-    client = MedusaProductClient(webClient, webClientErrorHandler, mapper)
+    client = MedusaProductClient(webClient)
   }
 
   @Test
-  fun `getProducts- successfully get the existing products from medusa`() {
-    server.stubGetProducts(
-      """
-        {
-          "products": [
-            {
-              "id": "prod_123",
-              "handle": "IC001",
-              "title": "test-product"
-            }
-          ]
-        }
-      """.trimIndent(),
-    )
+  fun `getPrisonScopedProducts - successfully retrieves products for a prison`() {
+    server.stubGetPrisonScopedProducts(PRISON_ID)
 
-    val response = client.getProducts(1, 0)
+    val result = client.getPrisonScopedProducts(PRISON_ID)
 
-    assertEquals(1, response.products.size)
-    assertEquals("prod_123", response.products.first().id)
-    assertEquals("IC001", response.products.first().handle)
+    assertThat(result).isNotNull
+    assertThat(result.products).hasSize(1)
+    assertThat(result.products.get(0).title).isEqualTo("Banana")
   }
 
   @Test
-  fun `getProducts - throws exception for unauthorized response`() {
-    server.stubGetProductsWithStatus(
-      status = 401,
-      responseBody = """
-      {
-        "message":"Unauthorized"
-      }
-      """.trimIndent(),
-    )
+  fun `getPrisonScopedProducts - does not send query params when none provided`() {
+    server.stubGetPrisonScopedProducts(PRISON_ID)
 
-    assertThrows<UpstreamException> {
-      client.getProducts(100, 0)
-    }
-  }
-
-  @Test
-  fun `batchProducts - should create products successfully`() {
-    server.stubBatchProducts(
-      """
-    {
-      "created": [
-        {
-          "id": "prod_`1",
-          "title": "test-product",
-          "description": "sss",
-          "handle": "IC001",
-          "status": "published",
-          "metadata": {
-            "icCode": "275133",
-            "eanBarcode": "123456789",
-            "lplOrderingCode": "M120987",
-            "selectionCategory": "CAT"
-          }
-        }
-      ],
-      "updated": [],
-      "deleted": {
-        "ids": [],
-        "object": null,
-        "deleted": false
-      }
-    }
-      """.trimIndent(),
-    )
-
-    val response = client.batchProducts(
-      ProductBatchRequest(
-        create = listOf(
-          CreateProduct(
-            title = "test-product",
-            handle = "IC001",
-            description = "test-product-description",
-            status = "Published",
-            options = emptyList(),
-            variants = emptyList(),
-            subtitle = "test-product-subtitle",
-            metadata = ProductMetadata(
-              icCode = "IC001",
-              lplOrderingCode = "",
-              eanBarcode = "123456789",
-              selectionCategory = "CAT",
-            ),
-          ),
-        ),
-      ),
-    )
-
-    assertEquals(1, response.created.size)
-    assertEquals(0, response.updated.size)
-    assertEquals(0, response.deleted.ids.size)
-  }
-
-  @Test
-  fun `should get region`() {
-    server.stubGetRegion()
-    val region = client.getRegions("MDI")
-
-    // Then
-    assertThat(region.id).isEqualTo("region-1")
-    assertThat(region.name).isEqualTo("UK")
-    assertThat(region.currencyCode).isEqualTo("gbp")
-    assertThat(region.metadata["prison_code"]).isEqualTo("MDI")
-  }
-
-  @Test
-  fun `should throw ResourceNotFoundException when prison region not found`() {
-    // Given
-    server.stubGetRegion()
-    // When-Then
-    assertThrows<ResourceNotFoundException> {
-      client.getRegions("EEI")
-    }
-  }
-
-  @Test
-  fun `should get sales channel`() {
-    // Given
-    server.stubGetSalesChannels()
-
-    // When
-    val response = client.getSalesChannel("MDI")
-
-    // Then
-    assertThat(response.id).isEqualTo("channel-1")
-    assertThat(response.name).isEqualTo("MDI")
-    assertThat(response.description).isEqualTo("MDI Sales Channel")
-  }
-
-  @Test
-  fun `should throw ResourceNotFoundException when prison sales-channel not found`() {
-    // Given
-    server.stubGetSalesChannels()
-    // When-Then
-    assertThrows<ResourceNotFoundException> {
-      client.getSalesChannel("EEI")
-    }
-  }
-
-  @Test
-  fun `should delete price list`() {
-    server.stubDeletePriceList()
-    client.deletePriceList("price-list-1")
-    server.verify(
-      deleteRequestedFor(
-        urlEqualTo("/admin/price-lists/price-list-1"),
-      ),
-    )
-  }
-
-  @Test
-  fun `should find price list for prison`() {
-    server.stubGetPriceLists()
-
-    val priceList = client.findPriceList("MDI")
-
-    assertThat(priceList).isNotNull
-    assertThat(priceList!!.id).isEqualTo("price-list-1")
-    assertThat(priceList.title).isEqualTo("MDI Price List")
+    client.getPrisonScopedProducts(PRISON_ID)
 
     server.verify(
-      getRequestedFor(
-        urlPathEqualTo("/admin/price-lists"),
-      ),
+      getRequestedFor(urlPathEqualTo(productsPath(PRISON_ID)))
+        .withQueryParam("limit", absent())
+        .withQueryParam("offset", absent())
+        .withQueryParam("category", absent()),
     )
+  }
+
+  @Test
+  fun `getPrisonScopedProducts - sends limit, offset and category as query params`() {
+    server.stubGetPrisonScopedProducts(PRISON_ID)
+
+    client.getPrisonScopedProducts(PRISON_ID, limit = 10, offset = 20, category = "fruit")
+
+    server.verify(
+      getRequestedFor(urlPathEqualTo(productsPath(PRISON_ID)))
+        .withQueryParam("limit", equalTo("10"))
+        .withQueryParam("offset", equalTo("20"))
+        .withQueryParam("category", equalTo("fruit")),
+    )
+  }
+
+  @Test
+  fun `getPrisonScopedProducts - only sends the query params that are provided`() {
+    server.stubGetPrisonScopedProducts(PRISON_ID)
+
+    client.getPrisonScopedProducts(PRISON_ID, category = "fruit")
+
+    server.verify(
+      getRequestedFor(urlPathEqualTo(productsPath(PRISON_ID)))
+        .withQueryParam("category", equalTo("fruit"))
+        .withQueryParam("limit", absent())
+        .withQueryParam("offset", absent()),
+    )
+  }
+
+  @Test
+  fun `getPrisonScopedProducts - throws UpstreamException when Medusa returns an error`() {
+    server.stubProductsError(
+      status = 500,
+      body = "Internal error",
+      url = "/internal/canteen/products/$PRISON_ID/prison-products",
+    )
+
+    assertThatThrownBy { client.getPrisonScopedProducts(PRISON_ID) }
+      .isInstanceOf(UpstreamException::class.java)
+      .hasMessageContaining("Failed to fetch products")
+      .hasMessageContaining("500")
+      .hasMessageContaining("Internal error")
+  }
+
+  @Test
+  fun `getPrisonScopedProducts - throws UpstreamException when Medusa returns a 404`() {
+    server.stubProductsError(
+      status = 404,
+      body = "Prison not found",
+      url = "/internal/canteen/products/$PRISON_ID/prison-products",
+    )
+
+    assertThatThrownBy { client.getPrisonScopedProducts(PRISON_ID) }
+      .isInstanceOf(UpstreamException::class.java)
+      .hasMessageContaining("404")
+      .hasMessageContaining("Prison not found")
+  }
+
+  @Test
+  fun `getProductDetails - returns product details`() {
+    server.stubGetProductDetails(PRODUCT_ID)
+    val result = client.getProductDetails(PRODUCT_ID, PRISON_ID)
+
+    assertThat(result).isNotNull
+    assertThat(result.id).isEqualTo(PRODUCT_ID)
+    assertThat(result.title).isEqualTo("12pk Mini Cookie Creams")
+    assertThat(result.nutrition).isNotNull
+  }
+
+  @Test
+  fun `getProductDetails - throws UpstreamException when Medusa returns an error`() {
+    server.stubProductsError(status = 500, body = "Internal error", url = "/internal/canteen/products/$PRODUCT_ID")
+
+    assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
+      .isInstanceOf(UpstreamException::class.java)
+      .hasMessageContaining("Failed to fetch product details")
+      .hasMessageContaining("500")
+      .hasMessageContaining("Internal error")
+  }
+
+  @Test
+  fun `getProductDetails -throws UpstreamException when product not found`() {
+    server.stubProductsError(status = 404, body = "Product not found", url = "/internal/canteen/products/$PRODUCT_ID")
+    assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
+      .isInstanceOf(UpstreamException::class.java)
+      .hasMessageContaining("404")
+      .hasMessageContaining("Product not found")
+  }
+
+  @Test
+  fun `getProductDetails - throws UpstreamException when when prison not found`() {
+    server.stubProductsError(status = 404, body = "Prison not found", url = "/internal/canteen/products/$PRODUCT_ID")
+
+    assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
+      .isInstanceOf(UpstreamException::class.java)
+      .hasMessageContaining("404")
+      .hasMessageContaining("Prison not found")
   }
 
   companion object {
+    private const val PRISON_ID = "MDI"
+    private const val PRODUCT_ID = "prod_01MAEQ72K4QXBJWECZNV5FDTZ7"
+
+    private fun productsPath(prisonId: String) = "/internal/canteen/products/$prisonId/prison-products"
+
     @JvmField
     internal val server = MedusaMockServer()
 

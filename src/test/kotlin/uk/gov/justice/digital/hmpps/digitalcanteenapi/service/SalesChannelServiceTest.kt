@@ -9,7 +9,6 @@ import org.mockito.InjectMocks
 import org.mockito.Mock
 import org.mockito.junit.jupiter.MockitoExtension
 import org.mockito.kotlin.argumentCaptor
-import org.mockito.kotlin.capture
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
@@ -22,21 +21,21 @@ import uk.gov.justice.digital.hmpps.digitalcanteenapi.service.importLPL.SalesCha
 class SalesChannelServiceTest {
 
   @Mock
-  private lateinit var medusaProductService: MedusaProductService
+  private lateinit var medusaProductIngestionService: MedusaProductIngestionService
 
   @InjectMocks
   private lateinit var service: SalesChannelService
 
   @BeforeEach
   fun setup() {
-    service = SalesChannelService(medusaProductService)
+    service = SalesChannelService(medusaProductIngestionService)
   }
 
   @Test
   fun `should add new products and remove obsolete products from sales channel`() {
     // Given
     whenever(
-      medusaProductService.getSalesChannelProductIds(SALES_CHANNEL_ID),
+      medusaProductIngestionService.getSalesChannelProductIds(SALES_CHANNEL_ID),
     ).thenReturn(
       setOf(
         "product-2",
@@ -49,7 +48,7 @@ class SalesChannelServiceTest {
 
     // Then
     argumentCaptor<BatchProductsRequest>().apply {
-      verify(medusaProductService).updateSalesChannelProducts(
+      verify(medusaProductIngestionService).updateSalesChannelProducts(
         salesChannelId = eq(SALES_CHANNEL_ID),
         request = capture(),
       )
@@ -66,7 +65,7 @@ class SalesChannelServiceTest {
   fun `should not add or remove products when sales channel already contains correct products`() {
     // Given
     whenever(
-      medusaProductService.getSalesChannelProductIds(SALES_CHANNEL_ID),
+      medusaProductIngestionService.getSalesChannelProductIds(SALES_CHANNEL_ID),
     ).thenReturn(
       setOf(
         "product-1",
@@ -79,7 +78,7 @@ class SalesChannelServiceTest {
 
     // Then
     argumentCaptor<BatchProductsRequest>().apply {
-      verify(medusaProductService).updateSalesChannelProducts(
+      verify(medusaProductIngestionService).updateSalesChannelProducts(
         salesChannelId = eq(SALES_CHANNEL_ID),
         request = capture(),
       )
@@ -92,7 +91,7 @@ class SalesChannelServiceTest {
   fun `should add new products if sales channel has no products associated`() {
     // Given
     whenever(
-      medusaProductService.getSalesChannelProductIds(SALES_CHANNEL_ID),
+      medusaProductIngestionService.getSalesChannelProductIds(SALES_CHANNEL_ID),
     ).thenReturn(
       emptySet(),
     )
@@ -101,7 +100,7 @@ class SalesChannelServiceTest {
 
     // Then
     argumentCaptor<BatchProductsRequest>().apply {
-      verify(medusaProductService).updateSalesChannelProducts(
+      verify(medusaProductIngestionService).updateSalesChannelProducts(
         salesChannelId = eq(SALES_CHANNEL_ID),
         request = capture(),
       )

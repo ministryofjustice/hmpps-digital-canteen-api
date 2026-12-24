@@ -8,7 +8,6 @@ import com.github.tomakehurst.wiremock.client.WireMock.get
 import com.github.tomakehurst.wiremock.client.WireMock.matching
 import com.github.tomakehurst.wiremock.client.WireMock.okJson
 import com.github.tomakehurst.wiremock.client.WireMock.post
-import com.github.tomakehurst.wiremock.client.WireMock.stubFor
 import com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import com.github.tomakehurst.wiremock.stubbing.StubMapping
 import org.junit.jupiter.api.extension.AfterAllCallback
@@ -305,6 +304,152 @@ class MedusaMockServer : WireMockServer(WIREMOCK_PORT) {
                     }
             """.trimIndent(),
           ),
+        ),
+    )
+  }
+
+  fun stubGetPrisonScopedProducts(prisonId: String) {
+    stubFor(
+      get(urlPathEqualTo("/internal/canteen/products/$prisonId/prison-products"))
+        .willReturn(
+          aResponse()
+            .withStatus(200)
+            .withHeader("Content-Type", "application/json")
+            .withBody(
+              """
+            {
+              "prison": "$prisonId",
+              "region_id": "reg_01",
+              "sales_channel_id": "sc_01",
+              "category": null,
+              "categories": [
+                {
+                  "name": "FRUIT",
+                  "count": 1
+                }
+              ],
+              "count": 1,
+              "limit": 50,
+              "offset": 0,
+              "products": [
+                {
+                  "id": "prod_01",
+                  "title": "Banana",
+                  "description": "Single banana",
+                  "thumbnail": null,
+                  "selectionCategory": "FRUIT",
+                  "allergens": null,
+                  "variantId": "variant_01",
+                  "price": 0.85,
+                  "currencyCode": "gbp"
+                }
+              ]
+            }
+              """.trimIndent(),
+            ),
+        ),
+    )
+  }
+
+  fun stubGetProductDetails(productId: String) {
+    stubFor(
+      get(urlPathEqualTo("/internal/canteen/products/$productId"))
+        .willReturn(
+          aResponse()
+            .withStatus(200)
+            .withHeader("Content-Type", "application/json")
+            .withBody(
+              """
+           {
+              "id": "prod_01MAEQ72K4QXBJWECZNV5FDTZ7",
+              "title": "12pk Mini Cookie Creams",
+              "description": "Nutini Mini Cream biscuits",
+              "thumbnail": null,
+              "selectionCategory": "BISCUITS",
+              "allergens": [
+                  "Soy"
+              ],
+              "variantId": "variant_01MAEQ73ACPGYBGD259BN6YERK",
+              "price": 1.25,
+              "may_contain": null,
+              "nutrition": {
+                  "columnHeaders": [
+                      "Per 100g"
+                  ],
+                  "rowData": [
+                      {
+                          "nutrient": "Energy",
+                          "values": [
+                              "650kJ"
+                          ]
+                      },
+                      {
+                          "nutrient": "Fat",
+                          "values": [
+                              "8g"
+                          ]
+                      },
+                      {
+                          "nutrient": "of which saturates",
+                          "values": [
+                              "2g"
+                          ]
+                      },
+                      {
+                          "nutrient": "Carbohydrate",
+                          "values": [
+                              "45g"
+                          ]
+                      },
+                      {
+                          "nutrient": "of which sugars",
+                          "values": [
+                              "15g"
+                          ]
+                      },
+                      {
+                          "nutrient": "Protein",
+                          "values": [
+                              "10g"
+                          ]
+                      },
+                      {
+                          "nutrient": "Salt",
+                          "values": [
+                              "0.01g"
+                          ]
+                      }
+                  ]
+              },
+              "ingredients": [
+                  "Wholemeal wheat flour, Soy, Milk, water, yeast, salt, sunflower oil"
+              ]
+           }
+              """.trimIndent(),
+            ),
+        ),
+    )
+  }
+
+  fun stubProductsError(status: Int, body: String, url: String) {
+    stubFor(
+      get(urlPathEqualTo(url))
+        .willReturn(
+          aResponse()
+            .withStatus(status)
+            .withHeader("Content-Type", "text/plain")
+            .withBody(body),
+        ),
+    )
+  }
+
+  fun stubGetPrisonScopedProductsEmpty(prisonId: String) {
+    stubFor(
+      get(urlPathEqualTo("/internal/canteen/products/$prisonId/prison-products"))
+        .willReturn(
+          aResponse()
+            .withStatus(200)
+            .withHeader("Content-Type", "application/json"),
         ),
     )
   }
