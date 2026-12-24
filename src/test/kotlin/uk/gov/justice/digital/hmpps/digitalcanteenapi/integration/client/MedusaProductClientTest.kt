@@ -120,7 +120,7 @@ class MedusaProductClientTest {
 
   @Test
   fun `getProductDetails - throws UpstreamException when Medusa returns an error`() {
-    server.stubProductsError(status = 500, body = "Internal error", url = "/internal/canteen/product/$PRODUCT_ID")
+    server.stubProductsError(status = 500, body = "Internal error", url = "/internal/canteen/products/$PRODUCT_ID")
 
     assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
       .isInstanceOf(UpstreamException::class.java)
@@ -131,7 +131,7 @@ class MedusaProductClientTest {
 
   @Test
   fun `getProductDetails -throws UpstreamException when product not found`() {
-    server.stubProductsError(status = 404, body = "Product not found", url = "/internal/canteen/product/$PRODUCT_ID")
+    server.stubProductsError(status = 404, body = "Product not found", url = "/internal/canteen/products/$PRODUCT_ID")
     assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
       .isInstanceOf(UpstreamException::class.java)
       .hasMessageContaining("404")
@@ -140,7 +140,7 @@ class MedusaProductClientTest {
 
   @Test
   fun `getProductDetails - throws UpstreamException when when prison not found`() {
-    server.stubProductsError(status = 404, body = "Prison not found", url = "/internal/canteen/product/$PRODUCT_ID")
+    server.stubProductsError(status = 404, body = "Prison not found", url = "/internal/canteen/products/$PRODUCT_ID")
 
     assertThatThrownBy { client.getProductDetails(PRODUCT_ID, PRISON_ID) }
       .isInstanceOf(UpstreamException::class.java)

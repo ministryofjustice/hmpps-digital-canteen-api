@@ -353,7 +353,7 @@ class MedusaMockServer : WireMockServer(WIREMOCK_PORT) {
 
   fun stubGetProductDetails(productId: String) {
     stubFor(
-      get(urlPathEqualTo("/internal/canteen/product/$productId"))
+      get(urlPathEqualTo("/internal/canteen/products/$productId"))
         .willReturn(
           aResponse()
             .withStatus(200)

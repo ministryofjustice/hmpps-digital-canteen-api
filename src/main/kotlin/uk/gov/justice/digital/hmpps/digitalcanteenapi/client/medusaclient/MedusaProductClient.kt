@@ -19,7 +19,7 @@ class MedusaProductClient(
   companion object {
     val logger: Logger = LoggerFactory.getLogger(MedusaProductClient::class.java)
     private const val GET_PRISON_SCOPED_PRODUCTS_URI = "/internal/canteen/products/{prisonId}/prison-products"
-    private const val GET_PRODUCT_DETAILS_URI = "/internal/canteen/product/{productId}"
+    private const val GET_PRODUCT_DETAILS_URI = "/internal/canteen/products/{productId}"
   }
 
   fun getPrisonScopedProducts(
